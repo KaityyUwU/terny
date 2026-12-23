@@ -63,17 +63,17 @@ pub fn iff(input: TokenStream) -> TokenStream {
 	}
 	let true_group = Group::new(
 		Delimiter::Brace,
-		TokenStream::from_iter(true_clause.into_iter()),
+		TokenStream::from_iter(true_clause),
 	);
 	let ielse = Ident::new("else", Span::call_site());
 	let false_group = Group::new(
 		Delimiter::Brace,
-		TokenStream::from_iter(false_clause.into_iter()),
+		TokenStream::from_iter(false_clause),
 	);
 
 	output.push(TokenTree::Group(true_group));
 	output.push(TokenTree::Ident(ielse));
 	output.push(TokenTree::Group(false_group));
 
-	TokenStream::from_iter(output.into_iter())
+	TokenStream::from_iter(output)
 }
