@@ -37,17 +37,23 @@ pub fn iff(input: TokenStream) -> TokenStream {
 	output.push(TokenTree::Ident(iif));
 
 	let mut state = ParseState::Normal;
+	let mut prev_joint_colon = false;
 
 	for token in iter {
+		let mut is_joint_colon = false;
 		if let TokenTree::Punct(ref punc) = token {
+			is_joint_colon = punc.as_char() == ':' && punc.spacing() == Spacing::Joint;
+
 			if punc.spacing() == Spacing::Alone {
 				match (punc.as_char(), &state) {
 					('?', &ParseState::Normal) => {
 						state = ParseState::TrueClause;
+						prev_joint_colon = false;
 						continue;
 					},
-					(':', &ParseState::TrueClause) => {
+					(':', &ParseState::TrueClause) if !prev_joint_colon => {
 						state = ParseState::FalseClause;
+						prev_joint_colon = false;
 						continue;
 					},
 					_ => {},
@@ -60,6 +66,8 @@ pub fn iff(input: TokenStream) -> TokenStream {
 			ParseState::TrueClause => true_clause.push(token),
 			ParseState::FalseClause => false_clause.push(token),
 		}
+
+		prev_joint_colon = is_joint_colon;
 	}
 	let true_group = Group::new(
 		Delimiter::Brace,
