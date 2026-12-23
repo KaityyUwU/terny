@@ -12,6 +12,8 @@ enum ParseState {
 /// # Examples
 ///
 /// ```
+/// use terny::iff;
+///
 /// let left = iff!("some text" == "some other text"
 ///  ? "That's true!"
 ///  : "Not quite :(");
